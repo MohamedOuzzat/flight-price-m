@@ -3,7 +3,7 @@ services:
     name: flight-price-api
     runtime: python
     plan: free
-    branch: mohamed
+    branch: main
     buildCommand: pip install -r api/requirements.txt && python api/train_light.py
     startCommand: python api/server.py
     healthCheckPath: /health
