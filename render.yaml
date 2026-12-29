@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: flight-price-api
+    runtime: python
+    plan: free
+    branch: mohamed
+    buildCommand: pip install -r api/requirements.txt && python api/train_light.py
+    startCommand: python api/server.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8

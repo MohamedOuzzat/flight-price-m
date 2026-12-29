@@ -16,8 +16,11 @@ from sklearn.exceptions import InconsistentVersionWarning
 warnings.filterwarnings("ignore", category=InconsistentVersionWarning)
 
 BASE_DIR = Path(os.environ.get("FLIGHT_BASE_DIR", Path(__file__).resolve().parent.parent))
-MODEL_PATH = BASE_DIR / "artifacts" / "flight_price_model.joblib"
-META_PATH = BASE_DIR / "artifacts" / "flight_price_model.meta.json"
+_ART = BASE_DIR / "artifacts"
+# Prefer the light model (fits 512 MB hosts); fall back to the full local model.
+_NAME = "flight_price_model_light" if (_ART / "flight_price_model_light.joblib").exists() else "flight_price_model"
+MODEL_PATH = _ART / f"{_NAME}.joblib"
+META_PATH = _ART / f"{_NAME}.meta.json"
 
 AIRLINES = ["AirAsia", "Air_India", "GO_FIRST", "Indigo", "SpiceJet", "Vistara"]
 CITIES = ["Bangalore", "Chennai", "Delhi", "Hyderabad", "Kolkata", "Mumbai"]
@@ -124,6 +127,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("FLIGHT_API_PORT", "8000"))
-    print(f"API on http://127.0.0.1:{port}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    port = int(os.environ.get("PORT") or os.environ.get("FLIGHT_API_PORT", "8000"))
+    host = os.environ.get("FLIGHT_API_HOST", "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1")
+    print(f"API on http://{host}:{port}", flush=True)
+    ThreadingHTTPServer((host, port), Handler).serve_forever()
