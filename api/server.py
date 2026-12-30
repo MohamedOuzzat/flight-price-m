@@ -29,8 +29,25 @@ TIMES = ["Afternoon", "Early_Morning", "Evening", "Late_Night", "Morning", "Nigh
 STOPS_CODE = {"one": 0.0, "two_or_more": 1.0, "zero": 2.0}
 CLASS_CODE = {"Business": 0.0, "Economy": 1.0}
 
+def _load():
+    """Load the model; if it was pickled with another scikit-learn version, retrain the
+    light model from data/Clean_Dataset.csv with the installed version and use that."""
+    global MODEL_PATH, META_PATH
+    try:
+        return joblib.load(MODEL_PATH)
+    except Exception as exc:  # noqa: BLE001  (version mismatch -> TypeError/AttributeError/ModuleNotFoundError...)
+        print(f"Could not load {MODEL_PATH.name} ({type(exc).__name__}: {exc}).", flush=True)
+        print("Retraining the light model with the installed scikit-learn (about a minute) …", flush=True)
+        import subprocess
+        import sys
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "train_light.py")], check=True)
+        MODEL_PATH = _ART / "flight_price_model_light.joblib"
+        META_PATH = _ART / "flight_price_model_light.meta.json"
+        return joblib.load(MODEL_PATH)
+
+
 print("Loading model …", flush=True)
-PIPELINE = joblib.load(MODEL_PATH)
+PIPELINE = _load()
 META = json.loads(META_PATH.read_text(encoding="utf-8"))
 FEATURES = list(META["features"])
 print(f"Model ready: {META.get('model_name')} ({len(FEATURES)} features)", flush=True)
